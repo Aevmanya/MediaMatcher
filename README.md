@@ -1,55 +1,76 @@
 # MediaMatcher
 
-A Streamlit movie discovery and recommendation app using TMDB and MySQL.
+A movie discovery and recommendation app built with **Streamlit**, **The Movie Database (TMDB) API**, and **PostgreSQL**.
 
-## Files
+MediaMatcher lets users create accounts, set movie preferences, discover films, and save favourites.
 
-- `app.py` — Streamlit interface and recommendation logic
-- `database.py` — MySQL helpers; reads credentials from Streamlit secrets and hashes new account passwords
-- `schema.sql` — database tables required by the app
-- `requirements.txt` — Python dependencies
+## Features
 
-## Security notes
+- Movie discovery powered by TMDB
+- Preference-based recommendations
+- User accounts with salted PBKDF2-SHA256 password hashing
+- Saved favourites
+- PostgreSQL-backed user and preference data
 
-- Never commit `.streamlit/secrets.toml`, `.env`, database credentials, or API keys.
-- Rotate any database password or TMDB key that has ever appeared in a source file or report.
-- This deployment version hashes passwords for new accounts. It does not accept old plaintext-password records. Use a fresh hosted database or migrate/reset existing users safely.
-- The app needs a hosted MySQL instance accessible from Streamlit Community Cloud. `localhost` will refer to the cloud app container, not your own computer.
+## Tech stack
 
-## Set up the database
+- Python
+- Streamlit
+- TMDB API
+- PostgreSQL
+- psycopg2
 
-1. Create a hosted MySQL service and database, for example using Aiven for MySQL.
-2. Copy the database hostname, port, username, password, and database name from the provider's connection details.
-3. Run `schema.sql` in that database using the provider's SQL console or a MySQL client.
-4. If the provider requires TLS certificate verification, download its CA certificate and configure `ssl_ca` to the certificate file path. Do not disable certificate verification to work around connection errors.
+## Project structure
 
-## Local development
+| File | Purpose |
+| --- | --- |
+| `app.py` | Streamlit interface and movie discovery/recommendation flow |
+| `database.py` | PostgreSQL connection, schema initialization, account and favourites helpers |
+| `schema.sql` | PostgreSQL table definitions for manual setup |
+| `requirements.txt` | Python dependencies |
+
+## Run locally
 
 1. Install Python 3.10 or newer.
-2. Install dependencies: `pip install -r requirements.txt`.
-3. Copy `.streamlit/secrets.toml.example` to `.streamlit/secrets.toml` and fill in your real TMDB key and hosted MySQL credentials.
-4. Run `streamlit run app.py`.
+2. Install dependencies:
 
-Keep `.streamlit/secrets.toml` out of Git. `.gitignore` already excludes it.
+   ```bash
+   pip install -r requirements.txt
+   ```
 
-## Deploy on Streamlit Community Cloud
+3. Create `.streamlit/secrets.toml`:
 
-1. Push this folder to a GitHub repository.
-2. Open https://share.streamlit.io/ and sign in with GitHub.
-3. Create an app and select your repository, branch (`main`), and main file path (`app.py`).
-4. In Advanced settings / Secrets, paste TOML content with your rotated API key and hosted database connection details, following `.streamlit/secrets.toml.example`.
-5. Deploy and check the app logs if startup fails.
+   ```toml
+   TMDB_API_KEY = "your_tmdb_api_key"
 
-## Streamlit secrets format
+   [postgresql]
+   host = "your-postgres-host"
+   port = 5432
+   user = "your-database-user"
+   password = "your-database-password"
+   database = "your-database-name"
+   sslmode = "require"
+   ```
 
-```toml
-TMDB_API_KEY = "your_rotated_tmdb_api_key"
+4. Start the app:
 
-[mysql]
-host = "your-hostname"
-port = 3306
-user = "your-db-user"
-password = "your-new-db-password"
-database = "movie_recommender"
-# ssl_ca = "ca.pem" # if your provider supplies a CA certificate
-```
+   ```bash
+   streamlit run app.py
+   ```
+
+The application creates the `users` and `favourites` tables on startup. The included `schema.sql` is provided for reference or manual database setup.
+
+## Deploy
+
+For Streamlit Community Cloud:
+
+1. Push the project to a GitHub repository.
+2. Create an app at [Streamlit Community Cloud](https://share.streamlit.io/), selecting this repository, its branch, and `app.py`.
+3. Add `TMDB_API_KEY` and the `[postgresql]` connection section under the app's **Secrets** settings.
+4. Deploy and review the app logs if startup fails.
+
+## Security
+
+- Keep API keys, database credentials, and `.streamlit/secrets.toml` out of version control.
+- Rotate any credential that has ever been committed or exposed.
+- Passwords for newly created accounts are stored as PBKDF2-SHA256 hashes; plaintext passwords are not stored.
